@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000" # reachable only from the server itself
+
+  # HTTPS with an automatic certificate: DOMAIN=your.domain docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to web:3000
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  caddy_data:
